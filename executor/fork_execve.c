@@ -20,11 +20,11 @@ int main (int ac, char **av)
 	extern char **environ;
 	pid_t pid;
 
-	if (ac != 3)
-	{
-		fprintf(stderr, "Invalid input\n");
-		exit(1);
-	}
+	// if (ac != 3)
+	// {
+	// 	fprintf(stderr, "Invalid input\n");
+	// 	exit(1);
+	// }
 	pid = fork();
 	if (pid < 0)
 	{
