@@ -3,42 +3,38 @@
 #include <stdlib.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <string.h>
+#include <bsd/string.h>
 
-// pid_fork(void);
-// int execve(const char *path,
-//		char * const argv[],
-//		char * const envp[]);
-// pid_t waitpid(pid_t pid, 
-//		int *status.
-//		int options);
-
-// Usage: execl("bin/cat", "cat", "hello.txt", NULL);
-// 			output: Hello world!
-
-int main (int ac, char **av)
+int main (int ac, char **av) // need fullpath for command ("/bin/ls, usr/bin/wc ...")
 {
 	extern char **environ;
 	pid_t pid;
 
-	// if (ac != 3)
-	// {
-	// 	fprintf(stderr, "Invalid input\n");
-	// 	exit(1);
-	// }
+	if (ac < 2)
+	{
+		fprintf(stderr, "Invalid input\n");
+		exit(1);
+	}
 	pid = fork();
 	if (pid < 0)
 	{
 		fprintf(stderr, "fork failed.\n");
 		exit(1);
 	}
-	if (pid == 0) // Child process
+	if (pid == 0) // child process
 	{
-		char *lsArg[] = {"ls", "-l", NULL};
-		execve("/bin/ls", lsArg, environ);
+		// Now I need to pass the full path of commands
+		// Later the programm should check if the command exists
+		// Check environ "PATH=..."
+		execve(av[1], &av[1], environ);
+		int j = 0;
+		while(environ)
+			printf("env: %s\n", *environ++);
 		perror("execve failed.");
 		exit(99);
 	}
-	else
+	else // parent
 	{
 		int status;
 
@@ -53,3 +49,4 @@ int main (int ac, char **av)
 		exit(0);
 	}
 }
+
